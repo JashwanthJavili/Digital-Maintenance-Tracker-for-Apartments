@@ -38,3 +38,7 @@ coverage/
 # Misc
 *.tsbuildinfo
 
+# Angular
+angular-maintenance-app/.angular/
+angular-maintenance-app/dist/
+
