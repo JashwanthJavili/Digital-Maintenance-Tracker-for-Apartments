@@ -1,0 +1,394 @@
+<div class="container">
+  <mat-card class="dashboard-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>admin_panel_settings</mat-icon>
+        Admin Dashboard
+      </mat-card-title>
+      <mat-card-subtitle>Manage all maintenance requests and assignments</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <button mat-raised-button color="primary" (click)="refreshData()" [disabled]="isLoading">
+          <mat-icon>refresh</mat-icon>
+          Refresh
+        </button>
+      </div>
+
+      <!-- Loading Spinner -->
+      <app-loading-spinner *ngIf="isLoading"></app-loading-spinner>
+
+      <!-- Error Message -->
+      <app-error-message *ngIf="errorMessage && !isLoading" [message]="errorMessage"></app-error-message>
+
+      <!-- Tabs -->
+      <mat-tab-group>
+        <!-- New Requests Tab -->
+        <mat-tab label="New Requests">
+          <div class="tab-content">
+            <h3 class="tab-title">
+              <mat-icon>new_releases</mat-icon>
+              New Requests ({{ newRequests.length }})
+            </h3>
+
+            <div class="table-container">
+              <table mat-table [dataSource]="newRequestsDataSource" matSort class="requests-table">
+                
+                <!-- ID Column -->
+                <ng-container matColumnDef="id">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+                  <td mat-cell *matCellDef="let request">
+                    <span class="request-id">#{{ request.id }}</span>
+                  </td>
+                </ng-container>
+
+                <!-- Category Column -->
+                <ng-container matColumnDef="category">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Category</th>
+                  <td mat-cell *matCellDef="let request">
+                    <div class="category-cell">
+                      <mat-icon class="category-icon">{{ getCategoryIcon(request.category) }}</mat-icon>
+                      <span>{{ request.category }}</span>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <!-- Description Column -->
+                <ng-container matColumnDef="description">
+                  <th mat-header-cell *matHeaderCellDef>Description</th>
+                  <td mat-cell *matCellDef="let request">
+                    <span class="description-text" [title]="request.description">
+                      {{ truncateDescription(request.description, 80) }}
+                    </span>
+                  </td>
+                </ng-container>
+
+                <!-- Media Column -->
+                <ng-container matColumnDef="media">
+                  <th mat-header-cell *matHeaderCellDef>Media</th>
+                  <td mat-cell *matCellDef="let request">
+                    <div class="media-cell">
+                      <button 
+                        mat-icon-button 
+                        *ngIf="request.media" 
+                        (click)="openMediaPreview(request.media)"
+                        class="media-btn"
+                        matTooltip="View uploaded image">
+                        <mat-icon>image</mat-icon>
+                      </button>
+                      <span *ngIf="!request.media" class="no-media">No image</span>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <!-- Resident ID Column -->
+                <ng-container matColumnDef="resident_id">
+                  <th mat-header-cell *matHeaderCellDef>Resident ID</th>
+                  <td mat-cell *matCellDef="let request">
+                    <span class="resident-id">#{{ request.resident_id }}</span>
+                  </td>
+                </ng-container>
+
+                <!-- Created At Column -->
+                <ng-container matColumnDef="created_at">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Created</th>
+                  <td mat-cell *matCellDef="let request">
+                    <div class="date-cell">
+                      <mat-icon class="date-icon">calendar_today</mat-icon>
+                      <span>{{ request.created_at | date:'short' }}</span>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <!-- Assign Column -->
+                <ng-container matColumnDef="assign">
+                  <th mat-header-cell *matHeaderCellDef>Assign Technician</th>
+                  <td mat-cell *matCellDef="let request">
+                    <div class="assign-cell">
+                      <mat-form-field appearance="outline" class="technician-select">
+                        <mat-label>Select Technician</mat-label>
+                        <mat-select [(ngModel)]="request.selectedTechnicianId" [disabled]="isLoadingTechnicians">
+                          <mat-option *ngFor="let tech of technicians" [value]="tech.id">
+                            {{ tech.name }}
+                          </mat-option>
+                        </mat-select>
+                      </mat-form-field>
+                      <button 
+                        mat-raised-button 
+                        color="primary" 
+                        (click)="assignTechnician(request.id, request.selectedTechnicianId)"
+                        [disabled]="!request.selectedTechnicianId || isLoadingTechnicians"
+                        class="assign-btn">
+                        <mat-icon>person_add</mat-icon>
+                        Assign
+                      </button>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="newRequestsColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: newRequestsColumns;"></tr>
+
+                <!-- No data row -->
+                <tr class="mat-row" *matNoDataRow>
+                  <td class="mat-cell" [attr.colspan]="newRequestsColumns.length">
+                    <div class="no-data">
+                      <mat-icon>inbox</mat-icon>
+                      <p>No new requests</p>
+                    </div>
+                  </td>
+                </tr>
+              </table>
+
+              <mat-paginator 
+                #newRequestsPaginator
+                [pageSizeOptions]="[5, 10, 20, 50]" 
+                showFirstLastButtons
+                aria-label="Select page of new requests">
+              </mat-paginator>
+            </div>
+          </div>
+        </mat-tab>
+
+        <!-- All Requests Tab -->
+        <mat-tab label="All Requests">
+          <div class="tab-content">
+            <h3 class="tab-title">
+              <mat-icon>list</mat-icon>
+              All Requests ({{ allRequests.length }})
+            </h3>
+
+            <!-- Filters -->
+            <div class="filters-section">
+              <mat-form-field appearance="outline" class="filter-field">
+                <mat-label>Status</mat-label>
+                <mat-select [formControl]="$any(statusFilterForm.get('status'))" (selectionChange)="onStatusFilterChange()">
+                  <mat-option value="All">All Statuses</mat-option>
+                  <mat-option [value]="RequestStatus.NEW">New</mat-option>
+                  <mat-option [value]="RequestStatus.ASSIGNED">Assigned</mat-option>
+                  <mat-option [value]="RequestStatus.IN_PROGRESS">In-Progress</mat-option>
+                  <mat-option [value]="RequestStatus.RESOLVED">Resolved</mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="filter-field">
+                <mat-label>Search</mat-label>
+                <mat-icon matPrefix>search</mat-icon>
+                <input matInput (keyup)="onSearchChange($any($event.target).value)" placeholder="Search by description, category, or ID">
+              </mat-form-field>
+
+              <button mat-button (click)="clearFilters()" class="clear-filters-btn">
+                <mat-icon>clear</mat-icon>
+                Clear Filters
+              </button>
+            </div>
+
+            <div class="table-container">
+              <table mat-table [dataSource]="allRequestsDataSource" matSort class="requests-table">
+                
+                <!-- ID Column -->
+                <ng-container matColumnDef="id">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+                  <td mat-cell *matCellDef="let request">
+                    <span class="request-id">#{{ request.id }}</span>
+                  </td>
+                </ng-container>
+
+                <!-- Category Column -->
+                <ng-container matColumnDef="category">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Category</th>
+                  <td mat-cell *matCellDef="let request">
+                    <div class="category-cell">
+                      <mat-icon class="category-icon">{{ getCategoryIcon(request.category) }}</mat-icon>
+                      <span>{{ request.category }}</span>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <!-- Description Column -->
+                <ng-container matColumnDef="description">
+                  <th mat-header-cell *matHeaderCellDef>Description</th>
+                  <td mat-cell *matCellDef="let request">
+                    <span class="description-text" [title]="request.description">
+                      {{ truncateDescription(request.description, 80) }}
+                    </span>
+                  </td>
+                </ng-container>
+
+                <!-- Media Column -->
+                <ng-container matColumnDef="media">
+                  <th mat-header-cell *matHeaderCellDef>Media</th>
+                  <td mat-cell *matCellDef="let request">
+                    <div class="media-cell">
+                      <button 
+                        mat-icon-button 
+                        *ngIf="request.media" 
+                        (click)="openMediaPreview(request.media)"
+                        class="media-btn"
+                        matTooltip="View uploaded image">
+                        <mat-icon>image</mat-icon>
+                      </button>
+                      <span *ngIf="!request.media" class="no-media">No image</span>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <!-- Status Column -->
+                <ng-container matColumnDef="status">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+                  <td mat-cell *matCellDef="let request">
+                    <mat-chip [color]="getStatusColor(request.status)" class="status-chip">
+                      <mat-icon class="chip-icon">{{ getStatusIcon(request.status) }}</mat-icon>
+                      {{ request.status }}
+                    </mat-chip>
+                  </td>
+                </ng-container>
+
+                <!-- Technician ID Column -->
+                <ng-container matColumnDef="technician_id">
+                  <th mat-header-cell *matHeaderCellDef>Technician</th>
+                  <td mat-cell *matCellDef="let request">
+                    <span *ngIf="request.technician_id" class="technician-name">
+                      {{ getTechnicianName(request.technician_id) }}
+                    </span>
+                    <span *ngIf="!request.technician_id" class="not-assigned">Not assigned</span>
+                  </td>
+                </ng-container>
+
+                <!-- Resident ID Column -->
+                <ng-container matColumnDef="resident_id">
+                  <th mat-header-cell *matHeaderCellDef>Resident ID</th>
+                  <td mat-cell *matCellDef="let request">
+                    <span class="resident-id">#{{ request.resident_id }}</span>
+                  </td>
+                </ng-container>
+
+                <!-- Created At Column -->
+                <ng-container matColumnDef="created_at">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Created</th>
+                  <td mat-cell *matCellDef="let request">
+                    <div class="date-cell">
+                      <mat-icon class="date-icon">calendar_today</mat-icon>
+                      <span>{{ request.created_at | date:'short' }}</span>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="allRequestsColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: allRequestsColumns;"></tr>
+
+                <!-- No data row -->
+                <tr class="mat-row" *matNoDataRow>
+                  <td class="mat-cell" [attr.colspan]="allRequestsColumns.length">
+                    <div class="no-data">
+                      <mat-icon>inbox</mat-icon>
+                      <p>No requests found</p>
+                    </div>
+                  </td>
+                </tr>
+              </table>
+
+              <mat-paginator 
+                #allRequestsPaginator
+                [pageSizeOptions]="[5, 10, 20, 50]" 
+                showFirstLastButtons
+                aria-label="Select page of all requests">
+              </mat-paginator>
+            </div>
+          </div>
+        </mat-tab>
+
+        <!-- Ongoing Tasks Tab -->
+        <mat-tab label="Ongoing Tasks">
+          <div class="tab-content">
+            <h3 class="tab-title">
+              <mat-icon>build</mat-icon>
+              Ongoing Tasks ({{ getOngoingRequests().length }})
+            </h3>
+
+            <div class="table-container">
+              <table mat-table [dataSource]="ongoingRequestsDataSource" matSort class="requests-table">
+                <ng-container matColumnDef="id">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+                  <td mat-cell *matCellDef="let request">
+                    <span class="request-id">#{{ request.id }}</span>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="category">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Category</th>
+                  <td mat-cell *matCellDef="let request">
+                    <div class="category-cell">
+                      <mat-icon class="category-icon">{{ getCategoryIcon(request.category) }}</mat-icon>
+                      <span>{{ request.category }}</span>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="description">
+                  <th mat-header-cell *matHeaderCellDef>Description</th>
+                  <td mat-cell *matCellDef="let request">
+                    <span class="description-text" [title]="request.description">
+                      {{ truncateDescription(request.description, 80) }}
+                    </span>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="status">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+                  <td mat-cell *matCellDef="let request">
+                    <mat-chip [color]="getStatusColor(request.status)" class="status-chip">
+                      <mat-icon class="chip-icon">{{ getStatusIcon(request.status) }}</mat-icon>
+                      {{ request.status }}
+                    </mat-chip>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="technician_id">
+                  <th mat-header-cell *matHeaderCellDef>Technician</th>
+                  <td mat-cell *matCellDef="let request">
+                    <span *ngIf="request.technician_id" class="technician-name">
+                      {{ getTechnicianName(request.technician_id) }}
+                    </span>
+                    <span *ngIf="!request.technician_id" class="not-assigned">Not assigned</span>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="created_at">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Created</th>
+                  <td mat-cell *matCellDef="let request">
+                    <div class="date-cell">
+                      <mat-icon class="date-icon">calendar_today</mat-icon>
+                      <span>{{ request.created_at | date:'short' }}</span>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="['id', 'category', 'description', 'status', 'technician_id', 'created_at']"></tr>
+                <tr mat-row *matRowDef="let row; columns: ['id', 'category', 'description', 'status', 'technician_id', 'created_at']"></tr>
+
+                <!-- No data row -->
+                <tr class="mat-row" *matNoDataRow>
+                  <td class="mat-cell" [attr.colspan]="6">
+                    <div class="no-data">
+                      <mat-icon>inbox</mat-icon>
+                      <p>No ongoing tasks</p>
+                    </div>
+                  </td>
+                </tr>
+              </table>
+
+              <mat-paginator 
+                [pageSizeOptions]="[5, 10, 20, 50]" 
+                showFirstLastButtons
+                aria-label="Select page of ongoing tasks">
+              </mat-paginator>
+            </div>
+          </div>
+        </mat-tab>
+      </mat-tab-group>
+    </mat-card-content>
+  </mat-card>
+</div>

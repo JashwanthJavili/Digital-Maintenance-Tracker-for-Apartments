@@ -1,0 +1,251 @@
+// App Container
+.app-container {
+  height: 100vh;
+  width: 100%;
+}
+
+// Sidenav Styling
+.app-sidenav {
+  width: 260px;
+  background: #1976d2;
+  color: white;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
+
+  .sidenav-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 16px;
+    background: #1565c0;
+    border-bottom: 2px solid #0d47a1;
+
+    .logo-section {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      .logo-icon {
+        font-size: 32px;
+        width: 32px;
+        height: 32px;
+        color: white;
+      }
+
+      h2 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 600;
+      }
+    }
+
+    .close-btn {
+      color: white;
+    }
+  }
+
+  .user-profile {
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(0, 0, 0, 0.1);
+    margin: 12px;
+    border-radius: 8px;
+
+    .user-avatar {
+      mat-icon {
+        font-size: 40px;
+        width: 40px;
+        height: 40px;
+        color: white;
+      }
+    }
+
+    .user-info {
+      flex: 1;
+
+      .user-name {
+        margin: 0 0 4px 0;
+        font-size: 15px;
+        font-weight: 600;
+        color: white;
+      }
+
+      .user-role {
+        margin: 0;
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.8);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+    }
+  }
+
+  mat-divider {
+    background-color: rgba(255, 255, 255, 0.1);
+    margin: 16px 0;
+  }
+
+  .nav-menu {
+    padding: 8px 0;
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      padding: 12px 20px;
+      color: rgba(255, 255, 255, 0.9);
+      text-align: left;
+      justify-content: flex-start;
+      border-radius: 0;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      border-left: 3px solid transparent;
+
+      mat-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+      }
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+      }
+
+      &.active {
+        background: rgba(255, 255, 255, 0.15);
+        color: white;
+        border-left-color: white;
+      }
+    }
+  }
+
+  .sidenav-footer {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    padding: 16px;
+
+    .logout-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px;
+      background: rgba(0, 0, 0, 0.2);
+      color: white;
+      border-radius: 6px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background: rgba(0, 0, 0, 0.3);
+      }
+    }
+  }
+}
+
+// Top Toolbar
+.app-toolbar {
+  background: white;
+  color: #333;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  height: 64px;
+  padding: 0 16px;
+
+  .page-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #1e3c72;
+    margin-left: 16px;
+  }
+
+  .toolbar-spacer {
+    flex: 1 1 auto;
+  }
+
+  .user-menu-btn {
+    mat-icon {
+      font-size: 32px;
+      width: 32px;
+      height: 32px;
+      color: #1e3c72;
+    }
+  }
+}
+
+// User Menu
+.user-menu-header {
+  padding: 16px;
+  background: #f5f5f5;
+
+  .menu-user-name {
+    margin: 0 0 4px 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+  }
+
+  .menu-user-email {
+    margin: 0;
+    font-size: 13px;
+    color: #666;
+  }
+}
+
+// Main Content
+.app-content {
+  background: #f8f9fa;
+  min-height: 100vh;
+}
+
+.page-content {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .app-sidenav {
+    width: 260px;
+  }
+
+  .page-content {
+    padding: 16px;
+  }
+
+  .app-toolbar {
+    .page-title {
+      font-size: 18px;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .app-sidenav {
+    width: 240px;
+
+    .sidenav-header {
+      .logo-section {
+        h2 {
+          font-size: 16px;
+        }
+      }
+    }
+
+    .user-profile {
+      flex-direction: column;
+      text-align: center;
+    }
+  }
+
+  .page-content {
+    padding: 12px;
+  }
+}
+

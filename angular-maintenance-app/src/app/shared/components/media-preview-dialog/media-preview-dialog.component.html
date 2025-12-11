@@ -1,0 +1,49 @@
+<div class="dialog-container">
+  <div class="dialog-header">
+    <h2 mat-dialog-title>
+      <mat-icon>image</mat-icon>
+      Maintenance Request Image
+    </h2>
+    <button mat-icon-button (click)="close()" class="close-btn">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <mat-dialog-content class="dialog-content">
+    <div class="image-container">
+      <!-- Loading Spinner -->
+      <div class="loading-spinner" *ngIf="!imageLoaded">
+        <mat-spinner diameter="50"></mat-spinner>
+        <p>Loading image...</p>
+      </div>
+
+      <!-- Image -->
+      <img 
+        *ngIf="!imageError"
+        [src]="data.mediaUrl" 
+        alt="Maintenance Request Image"
+        (load)="onImageLoad()"
+        (error)="onImageError()"
+        [class.loaded]="imageLoaded"
+        class="preview-image">
+
+      <!-- Error Message -->
+      <div class="error-container" *ngIf="imageError">
+        <mat-icon class="error-icon">broken_image</mat-icon>
+        <h3>Failed to Load Image</h3>
+        <p>The image could not be loaded. The URL might be invalid or the image may no longer be available.</p>
+        <p class="url-text">URL: {{ data.mediaUrl }}</p>
+      </div>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end" class="dialog-actions">
+    <button mat-button (click)="close()">
+      Close
+    </button>
+    <button mat-raised-button color="primary" (click)="openInNewTab()" *ngIf="!imageError">
+      <mat-icon>open_in_new</mat-icon>
+      Open in New Tab
+    </button>
+  </mat-dialog-actions>
+</div>

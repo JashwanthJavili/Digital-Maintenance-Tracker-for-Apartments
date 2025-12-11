@@ -1,0 +1,103 @@
+<ng-container *ngIf="isAuthenticated; else loginView">
+  <mat-sidenav-container class="app-container">
+    <!-- Side Navigation -->
+    <mat-sidenav #sidenav mode="side" opened class="app-sidenav">
+      <div class="sidenav-header">
+        <div class="logo-section">
+          <mat-icon class="logo-icon">home_repair_service</mat-icon>
+          <h2>Maintenance Tracker</h2>
+        </div>
+        <button mat-icon-button class="close-btn" (click)="sidenav.toggle()" *ngIf="isMobile">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <!-- User Profile Section -->
+      <div class="user-profile" *ngIf="currentUser">
+        <div class="user-avatar">
+          <mat-icon>account_circle</mat-icon>
+        </div>
+        <div class="user-info">
+          <p class="user-name">{{ currentUser.name }}</p>
+          <p class="user-role">{{ currentUser.role }}</p>
+        </div>
+      </div>
+
+      <mat-divider></mat-divider>
+
+      <!-- Navigation Menu -->
+      <nav class="nav-menu">
+        <ng-container *ngIf="userRole === 'Resident'">
+          <a mat-button routerLink="/maintenance/new" routerLinkActive="active" class="nav-item">
+            <mat-icon>add_circle</mat-icon>
+            <span>New Request</span>
+          </a>
+          <a mat-button routerLink="/maintenance/history" routerLinkActive="active" class="nav-item">
+            <mat-icon>history</mat-icon>
+            <span>Request History</span>
+          </a>
+        </ng-container>
+
+        <ng-container *ngIf="userRole === 'Technician'">
+          <a mat-button routerLink="/technician/dashboard" routerLinkActive="active" class="nav-item">
+            <mat-icon>dashboard</mat-icon>
+            <span>Dashboard</span>
+          </a>
+        </ng-container>
+
+        <ng-container *ngIf="userRole === 'Admin'">
+          <a mat-button routerLink="/admin/dashboard" routerLinkActive="active" class="nav-item">
+            <mat-icon>dashboard</mat-icon>
+            <span>Dashboard</span>
+          </a>
+        </ng-container>
+      </nav>
+
+      <div class="sidenav-footer">
+        <button mat-button class="logout-btn" (click)="logout()">
+          <mat-icon>logout</mat-icon>
+          <span>Logout</span>
+        </button>
+      </div>
+    </mat-sidenav>
+
+    <!-- Main Content -->
+    <mat-sidenav-content class="app-content">
+      <!-- Top App Bar -->
+      <mat-toolbar class="app-toolbar">
+        <button mat-icon-button (click)="sidenav.toggle()">
+          <mat-icon>menu</mat-icon>
+        </button>
+        <span class="page-title">{{ pageTitle }}</span>
+        <span class="toolbar-spacer"></span>
+        <button mat-icon-button [matMenuTriggerFor]="userMenu" class="user-menu-btn">
+          <mat-icon>account_circle</mat-icon>
+        </button>
+        <mat-menu #userMenu="matMenu">
+          <div class="user-menu-header" *ngIf="currentUser">
+            <p class="menu-user-name">{{ currentUser.name }}</p>
+            <p class="menu-user-email">{{ currentUser.email }}</p>
+          </div>
+          <mat-divider></mat-divider>
+          <button mat-menu-item (click)="logout()">
+            <mat-icon>logout</mat-icon>
+            <span>Logout</span>
+          </button>
+        </mat-menu>
+      </mat-toolbar>
+
+      <!-- Page Content -->
+      <div class="page-content">
+        <router-outlet></router-outlet>
+      </div>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+</ng-container>
+
+<ng-template #loginView>
+  <router-outlet></router-outlet>
+</ng-template>
+
+<!-- Global Loading Spinner -->
+<app-global-loading></app-global-loading>
+

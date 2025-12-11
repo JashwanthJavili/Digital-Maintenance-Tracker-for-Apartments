@@ -1,0 +1,107 @@
+<h2 mat-dialog-title>
+  <mat-icon>update</mat-icon>
+  Update Request Status
+</h2>
+
+
+<mat-dialog-content>
+  <div class="dialog-content">
+    <!-- Request Info -->
+    <div class="request-info">
+      <mat-card class="info-card">
+        <mat-card-content>
+          <div class="info-row">
+            <span class="label">Request ID:</span>
+            <span class="value">#{{ request.id }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Category:</span>
+            <span class="value">{{ request.category }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Current Status:</span>
+            <mat-chip [color]="getCurrentStatusColor()">
+              {{ currentStatus }}
+            </mat-chip>
+          </div>
+          <div class="info-row">
+            <span class="label">New Status:</span>
+            <mat-chip [color]="getNewStatusColor()">
+              {{ newStatus }}
+            </mat-chip>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Status Message -->
+    <div class="status-message">
+      <mat-icon>info</mat-icon>
+      <p>{{ getStatusMessage(newStatus) }}</p>
+    </div>
+
+    <!-- Status Form with Workflow Validation -->
+    <form [formGroup]="statusForm" class="status-form">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>New Status</mat-label>
+        <mat-icon matPrefix>update</mat-icon>
+        <mat-select formControlName="status" required>
+          <mat-option [value]="RequestStatus.ASSIGNED" *ngIf="currentStatus === RequestStatus.NEW">
+            {{ RequestStatus.ASSIGNED }}
+          </mat-option>
+          <mat-option [value]="RequestStatus.IN_PROGRESS" *ngIf="currentStatus === RequestStatus.ASSIGNED">
+            {{ RequestStatus.IN_PROGRESS }}
+          </mat-option>
+          <mat-option [value]="RequestStatus.RESOLVED" *ngIf="currentStatus === RequestStatus.IN_PROGRESS">
+            {{ RequestStatus.RESOLVED }}
+          </mat-option>
+        </mat-select>
+        <mat-error *ngIf="statusControl?.hasError('invalidStatusTransition')">
+          {{ workflowError }}
+        </mat-error>
+        <mat-error *ngIf="statusControl?.hasError('required')">
+          Status is required
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Workflow Error Display -->
+      <div class="workflow-error" *ngIf="workflowError && statusControl?.touched">
+        <mat-icon>error</mat-icon>
+        <span>{{ workflowError }}</span>
+      </div>
+    </form>
+
+    <!-- Notes Form -->
+    <form [formGroup]="notesForm" class="notes-form">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Notes (Optional)</mat-label>
+        <mat-icon matPrefix>note</mat-icon>
+        <textarea 
+          matInput 
+          formControlName="notes" 
+          rows="5"
+          placeholder="Add any notes about the work or status update..."
+          [maxlength]="maxNotesLength">
+        </textarea>
+        <mat-hint align="end">
+          {{ notesLength }} / {{ maxNotesLength }} characters
+        </mat-hint>
+        <mat-error *ngIf="notesControl?.hasError('maxlength')">
+          Notes must not exceed {{ maxNotesLength }} characters
+        </mat-error>
+      </mat-form-field>
+    </form>
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()">
+    <mat-icon>close</mat-icon>
+    Cancel
+  </button>
+  <button mat-raised-button color="primary" (click)="onSubmit()" [disabled]="statusForm.invalid || notesForm.invalid || !!workflowError">
+    <mat-icon>check</mat-icon>
+    {{ getStatusLabel(statusForm.value.status || newStatus) }}
+  </button>
+</mat-dialog-actions>
+

@@ -1,0 +1,44 @@
+@use '@angular/material' as mat;
+
+// Include the common styles for Angular Material
+@include mat.core();
+
+// Define custom color palettes
+// Primary: Blue (600 as main, 300 as lighter, 800 as darker)
+$custom-primary: mat.define-palette(mat.$blue-palette, 600, 300, 800);
+// Accent: Green (A400 as main, A200 as lighter, A700 as darker)
+$custom-accent: mat.define-palette(mat.$green-palette, A400, A200, A700);
+
+// Warn palette (keep default red)
+$custom-warn: mat.define-palette(mat.$red-palette);
+
+// Define typography configuration
+$custom-typography: mat.define-typography-config(
+  $font-family: 'Roboto, "Helvetica Neue", sans-serif',
+  $headline-1: mat.define-typography-level(32px, 48px, 700),
+  $headline-6: mat.define-typography-level(20px, 32px, 500),
+  $subtitle-1: mat.define-typography-level(16px, 28px, 400),
+  $subtitle-2: mat.define-typography-level(15px, 24px, 400),
+  $body-2: mat.define-typography-level(14px, 24px, 500),
+  $body-1: mat.define-typography-level(14px, 20px, 400),
+  $caption: mat.define-typography-level(12px, 20px, 400),
+  $button: mat.define-typography-level(14px, 36px, 500),
+);
+
+// Create the theme object
+$custom-theme: mat.define-light-theme((
+  color: (
+    primary: $custom-primary,
+    accent: $custom-accent,
+    warn: $custom-warn,
+  ),
+  typography: $custom-typography,
+  density: 0,
+));
+
+// Include theme styles for core and each component used in your app
+@include mat.all-component-themes($custom-theme);
+
+// Apply typography globally
+@include mat.all-component-typographies($custom-typography);
+

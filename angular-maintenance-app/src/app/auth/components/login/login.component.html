@@ -1,0 +1,95 @@
+<div class="login-wrapper">
+  <div class="login-container">
+    <div class="login-card">
+      <!-- Header Section -->
+      <div class="login-header">
+        <div class="brand-logo">
+          <div class="logo-circle">
+            <mat-icon>build</mat-icon>
+          </div>
+        </div>
+        <h1 class="brand-title">Maintenance Tracker</h1>
+        <p class="brand-subtitle">Welcome back! Please sign in to continue</p>
+      </div>
+
+      <!-- Form Section -->
+      <div class="login-form-container">
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+          <!-- Email Field -->
+          <div class="form-group">
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Email Address</mat-label>
+              <input 
+                matInput 
+                type="email" 
+                formControlName="email" 
+                autocomplete="email"
+                placeholder="Enter your email">
+              <mat-icon matPrefix class="field-icon">mail_outline</mat-icon>
+              <mat-error *ngIf="loginForm.get('email')?.hasError('required')">
+                Email is required
+              </mat-error>
+              <mat-error *ngIf="loginForm.get('email')?.hasError('email')">
+                Invalid email format
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <!-- Password Field -->
+          <div class="form-group">
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Password</mat-label>
+              <input 
+                matInput 
+                [type]="hidePassword ? 'password' : 'text'" 
+                formControlName="password" 
+                autocomplete="current-password"
+                placeholder="Enter your password">
+              <mat-icon matPrefix class="field-icon">lock_outline</mat-icon>
+              <button 
+                mat-icon-button 
+                matSuffix 
+                (click)="hidePassword = !hidePassword" 
+                type="button"
+                class="toggle-password">
+                <mat-icon>{{hidePassword ? 'visibility_outline' : 'visibility_off_outline'}}</mat-icon>
+              </button>
+              <mat-error *ngIf="loginForm.get('password')?.hasError('required')">
+                Password is required
+              </mat-error>
+              <mat-error *ngIf="loginForm.get('password')?.hasError('minlength')">
+                Minimum 8 characters required
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <!-- Error Message -->
+          <div class="error-container" *ngIf="errorMessage">
+            <div class="error-alert">
+              <mat-icon>error_outline</mat-icon>
+              <span>{{ errorMessage }}</span>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <button 
+            mat-flat-button 
+            color="primary" 
+            type="submit" 
+            class="submit-btn"
+            [disabled]="isLoading || loginForm.invalid">
+            <mat-spinner diameter="20" *ngIf="isLoading" class="btn-spinner"></mat-spinner>
+            <span *ngIf="!isLoading">Sign In</span>
+            <span *ngIf="isLoading">Signing In...</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Footer -->
+      <div class="login-footer">
+        <p class="footer-text">Secure login to your maintenance dashboard</p>
+      </div>
+    </div>
+  </div>
+</div>
+

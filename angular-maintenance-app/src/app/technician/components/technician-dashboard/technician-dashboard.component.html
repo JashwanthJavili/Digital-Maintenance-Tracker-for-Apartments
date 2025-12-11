@@ -1,0 +1,154 @@
+<div class="container">
+  <mat-card class="dashboard-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>dashboard</mat-icon>
+        My Assigned Requests
+      </mat-card-title>
+      <mat-card-subtitle>Manage your assigned maintenance requests</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <button mat-raised-button color="primary" (click)="refreshRequests()" [disabled]="isLoading">
+          <mat-icon>refresh</mat-icon>
+          Refresh
+        </button>
+      </div>
+
+      <!-- Loading Spinner -->
+      <app-loading-spinner *ngIf="isLoading"></app-loading-spinner>
+
+      <!-- Error Message -->
+      <app-error-message *ngIf="errorMessage && !isLoading" [message]="errorMessage"></app-error-message>
+
+      <!-- Requests Table -->
+      <div class="table-container" *ngIf="!isLoading">
+        <table mat-table [dataSource]="dataSource" matSort class="requests-table">
+          
+          <!-- ID Column -->
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+            <td mat-cell *matCellDef="let request">
+              <span class="request-id">#{{ request.id }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Category Column -->
+          <ng-container matColumnDef="category">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Category</th>
+            <td mat-cell *matCellDef="let request">
+              <div class="category-cell">
+                <mat-icon class="category-icon">{{ getCategoryIcon(request.category) }}</mat-icon>
+                <span>{{ request.category }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Description Column -->
+          <ng-container matColumnDef="description">
+            <th mat-header-cell *matHeaderCellDef>Description</th>
+            <td mat-cell *matCellDef="let request">
+              <span class="description-text" [title]="request.description">
+                {{ truncateDescription(request.description, 80) }}
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Media Column -->
+          <ng-container matColumnDef="media">
+            <th mat-header-cell *matHeaderCellDef>Media</th>
+            <td mat-cell *matCellDef="let request">
+              <div class="media-cell">
+                <button 
+                  mat-icon-button 
+                  *ngIf="request.media" 
+                  (click)="openMediaPreview(request.media)"
+                  class="media-btn"
+                  matTooltip="View uploaded image">
+                  <mat-icon>image</mat-icon>
+                </button>
+                <span *ngIf="!request.media" class="no-media">No image</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Status Column -->
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+            <td mat-cell *matCellDef="let request">
+              <mat-chip [color]="getStatusColor(request.status)" class="status-chip">
+                <mat-icon class="chip-icon">{{ getStatusIcon(request.status) }}</mat-icon>
+                {{ request.status }}
+              </mat-chip>
+            </td>
+          </ng-container>
+
+          <!-- Created At Column -->
+          <ng-container matColumnDef="created_at">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Created</th>
+            <td mat-cell *matCellDef="let request">
+              <div class="date-cell">
+                <mat-icon class="date-icon">calendar_today</mat-icon>
+                <span>{{ request.created_at | date:'short' }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Actions Column -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let request">
+              <div class="action-buttons">
+                <button 
+                  mat-raised-button 
+                  color="accent" 
+                  *ngIf="canUpdateToInProgress(request.status)"
+                  (click)="openStatusUpdateDialog(request, RequestStatus.IN_PROGRESS)"
+                  class="action-btn">
+                  <mat-icon>play_arrow</mat-icon>
+                  Start Work
+                </button>
+                <button 
+                  mat-raised-button 
+                  color="primary" 
+                  *ngIf="canUpdateToResolved(request.status)"
+                  (click)="openStatusUpdateDialog(request, RequestStatus.RESOLVED)"
+                  class="action-btn">
+                  <mat-icon>check_circle</mat-icon>
+                  Mark Resolved
+                </button>
+                <span *ngIf="request.status === RequestStatus.RESOLVED" class="resolved-badge">
+                  <mat-icon>done_all</mat-icon>
+                  Completed
+                </span>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+          <!-- No data row -->
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+              <div class="no-data">
+                <mat-icon>assignment</mat-icon>
+                <p>No assigned requests</p>
+                <p class="subtitle">You don't have any assigned maintenance requests at the moment.</p>
+              </div>
+            </td>
+          </tr>
+        </table>
+
+        <mat-paginator 
+          [pageSizeOptions]="[5, 10, 20, 50]" 
+          showFirstLastButtons
+          aria-label="Select page of requests">
+        </mat-paginator>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>
+

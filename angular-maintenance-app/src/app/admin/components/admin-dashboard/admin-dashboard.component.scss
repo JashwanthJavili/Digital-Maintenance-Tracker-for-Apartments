@@ -1,0 +1,326 @@
+.container {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+.dashboard-card {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  overflow: visible;
+
+  ::ng-deep .mat-mdc-card-content {
+    padding: 24px !important;
+  }
+}
+
+mat-card-header {
+  background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+  padding: 20px 24px !important;
+  margin: 0 0 24px 0 !important;
+  border-radius: 8px 8px 0 0;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  
+  mat-card-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 22px !important;
+    font-weight: 600 !important;
+    color: #ffffff !important;
+    
+    mat-icon {
+      color: #ffffff !important;
+      font-size: 28px;
+      width: 28px;
+      height: 28px;
+    }
+  }
+  
+  mat-card-subtitle {
+    margin-top: 8px !important;
+    color: rgba(255, 255, 255, 0.98) !important;
+    font-size: 14px !important;
+    font-weight: 400 !important;
+  }
+}
+
+// Toolbar
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 24px;
+  
+  button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500 !important;
+    padding: 0 24px !important;
+    height: 44px;
+    
+    span {
+      color: white !important;
+    }
+    
+    mat-icon {
+      color: white !important;
+    }
+  }
+}
+
+// Tab Content
+.tab-content {
+  padding: 24px 0;
+}
+
+.tab-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  font-size: 20px;
+  font-weight: 500;
+  
+  mat-icon {
+    color: #3f51b5;
+  }
+}
+
+// Filters
+.filters-section {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.filter-field {
+  min-width: 200px;
+}
+
+.clear-filters-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+// Table
+.table-container {
+  overflow-x: auto;
+}
+
+.requests-table {
+  width: 100%;
+  background: white;
+}
+
+.request-id {
+  font-weight: 600;
+  color: #3f51b5;
+}
+
+.resident-id {
+  color: #666;
+}
+
+.category-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  
+  .category-icon {
+    color: #666;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.description-text {
+  display: block;
+  max-width: 300px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  
+  .chip-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.date-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  
+  .date-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    color: #666;
+  }
+}
+
+// Media Cell
+.media-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  .media-btn {
+    color: #1976d2;
+    transition: all 0.2s ease;
+
+    mat-icon {
+      font-size: 22px;
+      width: 22px;
+      height: 22px;
+    }
+
+    &:hover {
+      background-color: rgba(0, 0, 0, 0.05);
+    }
+  }
+
+  .no-media {
+    font-size: 12px;
+    color: #999;
+    font-style: italic;
+  }
+}
+
+.technician-name {
+  color: #333;
+  font-weight: 500;
+}
+
+.assign-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  
+  .technician-select {
+    flex: 1;
+    min-width: 150px;
+  }
+  
+  .assign-btn {
+    height: 40px;
+    min-width: 100px;
+    font-weight: 600 !important;
+    
+    span {
+      color: white !important;
+    }
+    
+    mat-icon {
+      color: white !important;
+      margin-right: 4px;
+    }
+  }
+}
+
+.not-assigned {
+  color: #999;
+  font-style: italic;
+}
+
+// Assign Cell
+.assign-cell {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.technician-select {
+  min-width: 200px;
+}
+
+.assign-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+// No Data
+.no-data {
+  text-align: center;
+  padding: 40px 20px;
+  color: #999;
+  
+  mat-icon {
+    font-size: 64px;
+    width: 64px;
+    height: 64px;
+    color: #ccc;
+    margin-bottom: 16px;
+  }
+  
+  p {
+    font-size: 16px;
+    margin: 0;
+  }
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .container {
+    padding: 16px;
+  }
+  
+  .filters-section {
+    flex-direction: column;
+    align-items: stretch;
+    
+    .filter-field {
+      width: 100%;
+    }
+  }
+  
+  .assign-cell {
+    flex-direction: column;
+    align-items: stretch;
+    
+    .technician-select {
+      width: 100%;
+    }
+    
+    .assign-btn {
+      width: 100%;
+    }
+  }
+  
+  .description-text {
+    max-width: 150px;
+  }
+}
+
+// Status Colors
+::ng-deep {
+  .mat-chip.mat-standard-chip.mat-chip-selected.mat-primary {
+    background-color: #3f51b5;
+    color: white;
+  }
+  
+  .mat-chip.mat-standard-chip.mat-chip-selected.mat-accent {
+    background-color: #ff4081;
+    color: white;
+  }
+  
+  .mat-chip.mat-standard-chip.mat-chip-selected.mat-warn {
+    background-color: #f44336;
+    color: white;
+  }
+}
+
